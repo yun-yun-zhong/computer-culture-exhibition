@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Culture Exhibition</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* ============ Design tokens (see ui-spec.md) ============ */
+:root{
+  --bg:#07101f;
+  --panel:#0f2138;
+  --line:#1d3552;
+  --text:#e8f1f8;
+  --muted:#93a7bd;
+  --cyan:#5fd3e6;
+  --gold:#f0b35e;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Consolas,monospace;
+  --radius:14px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--sans);
+  line-height:1.6;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body.locked{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+
+/* ============ Intro splash ============ */
+#splash{
+  position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:radial-gradient(1200px 700px at 50% 30%,#10294a 0%,var(--bg) 60%);
+  transition:opacity .6s ease,visibility .6s ease;
+}
+#splash.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#splash .kicker{font-family:var(--mono);font-size:13px;letter-spacing:.25em;color:var(--cyan);text-transform:uppercase;margin-bottom:18px}
+#splash h1{font-family:var(--serif);font-size:clamp(34px,6vw,58px);font-weight:700;line-height:1.15;max-width:16em}
+#splash p{color:var(--muted);max-width:44em;margin:18px auto 32px;font-size:16px}
+#start-tour{
+  background:var(--cyan);color:#06121f;border:0;border-radius:999px;
+  padding:14px 32px;font-size:16px;font-weight:600;letter-spacing:.02em;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+#start-tour:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(95,211,230,.35)}
+
+/* ============ Top navigation ============ */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:14px 28px;background:rgba(7,16,31,.72);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brand{font-family:var(--serif);font-weight:700;font-size:18px}
+.brand span{color:var(--cyan)}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{
+  font-size:14px;color:var(--muted);padding:8px 12px;border-radius:8px;white-space:nowrap;
+  border-bottom:2px solid transparent;transition:color .2s ease,border-color .2s ease;
+}
+nav a.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+
+/* ============ Layout ============ */
+main{max-width:1180px;margin:0 auto;padding:96px 24px 60px}
+section{scroll-margin-top:80px}
+
+/* Home hero */
+#home .hero{padding:40px 0 24px}
+#home .hero h2{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.2;margin-bottom:16px}
+#home .hero p{color:var(--muted);max-width:52em}
+.route{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:24px 0 8px;color:var(--muted);font-family:var(--mono);font-size:13px}
+.route b{color:var(--text)}
+.route .arrow{color:var(--cyan)}
+
+.hall-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px}
+.hall-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;transition:transform .2s ease,border-color .2s ease;display:block;
+}
+.hall-card:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.hall-card .num{font-family:var(--mono);color:var(--gold);font-size:13px;margin-bottom:10px}
+.hall-card h3{font-family:var(--serif);font-size:20px;margin-bottom:8px}
+.hall-card p{color:var(--muted);font-size:14px}
+
+/* Hall sections */
+.hall{padding:56px 0;border-top:1px solid var(--line);margin-top:40px}
+.hall__head{margin-bottom:26px}
+.hall__head .era{font-family:var(--mono);color:var(--cyan);font-size:13px;letter-spacing:.15em;text-transform:uppercase}
+.hall__head h2{font-family:var(--serif);font-size:clamp(26px,3.4vw,34px);margin:8px 0 10px}
+.hall__head p{color:var(--muted);max-width:50em}
+.exhibit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+
+/* Exhibit card */
+.exhibit{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.exhibit:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.exhibit.open{border-color:var(--cyan);box-shadow:var(--shadow)}
+.exhibit__top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.exhibit__year{font-family:var(--mono);color:var(--gold);font-size:14px;font-weight:600}
+.exhibit__event{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+.exhibit__name{font-family:var(--serif);font-size:21px;margin:10px 0 4px}
+.exhibit__people{color:var(--muted);font-size:14px;margin-bottom:14px}
+.exhibit__toggle{background:none;border:0;color:var(--cyan);font-size:14px;display:flex;align-items:center;gap:6px;padding:0}
+.exhibit__toggle .chev{transition:transform .25s ease}
+.exhibit.open .chev{transform:rotate(180deg)}
+.exhibit__detail{display:none;margin-top:18px;border-top:1px solid var(--line);padding-top:18px;gap:22px}
+.exhibit.open .exhibit__detail{display:grid;grid-template-columns:1.4fr 1fr}
+.exhibit__summary{font-size:15px;color:var(--text)}
+
+/* Comparison panel — core highlight */
+.context{background:#0a1829;border:1px solid var(--line);border-radius:12px;padding:16px}
+.context__year{font-family:var(--mono);font-size:22px;color:var(--cyan);margin-bottom:10px}
+.context h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.context ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.context li .domain{font-family:var(--mono);font-size:12px;color:var(--gold);margin-bottom:3px}
+.context li .note{font-size:13.5px;color:var(--text)}
+
+/* ============ Timeline ============ */
+#timeline{padding:56px 0 20px;border-top:1px solid var(--line);margin-top:40px}
+#timeline h2{font-family:var(--serif);font-size:28px;margin-bottom:8px}
+#timeline .sub{color:var(--muted);margin-bottom:24px}
+.timeline{display:flex;gap:8px;overflow-x:auto;padding:18px 4px;scrollbar-width:thin}
+.timeline::before{content:""};position:absolute}
+.tl-node{
+  min-width:132px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:14px;text-align:left;transition:border-color .2s ease,box-shadow .2s ease;
+}
+.tl-node .tl-year{font-family:var(--mono);color:var(--gold);font-size:14px;margin-bottom:6px}
+.tl-node .tl-name{font-size:14px;color:var(--text)}
+.tl-node .tl-hall{font-size:12px;color:var(--muted);margin-top:4px}
+.tl-node.active{border-color:var(--cyan);box-shadow:0 0 18px rgba(95,211,230,.25)}
+.tl-node.active .tl-year{color:var(--cyan)}
+
+/* ============ Footer ============ */
+footer{border-top:1px solid var(--line);padding:28px 24px;text-align:center;color:var(--muted);font-size:13px}
+
+/* ============ Reveal / motion ============ */
+.hall{position:relative;overflow:hidden}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+body.scrolling-fast .reveal{transition:none}
+.hall__head.flash h2{color:var(--cyan);transition:color .3s ease}
+.binary-follow{position:absolute;pointer-events:none;font-family:var(--mono);font-size:12px;color:var(--cyan);opacity:.6;animation:fadeUp 1s ease forwards}
+@keyframes fadeUp{from{opacity:.6;transform:translateY(0)}to{opacity:0;transform:translateY(-18px)}}
+
+/* ============ Responsive ============ */
+@media (max-width:1023px){
+  .hall-grid{grid-template-columns:repeat(2,1fr)}
+  .exhibit-grid{grid-template-columns:1fr}
+  .exhibit.open .exhibit__detail{grid-template-columns:1fr}
+}
+@media (max-width:767px){
+  main{padding:88px 16px 40px}
+  header{padding:12px 16px}
+  .hall-grid{grid-template-columns:1fr}
+  .brand{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  *{animation:none!important}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- ===== Intro splash ===== -->
+<div id="splash">
+  <div class="kicker">A Museum of Computing History</div>
+  <h1>Computer Culture Exhibition</h1>
+  <p>Walk through four halls that trace the arc from room-sized vacuum-tube machines to the conversational AI of today. Select <b>Start Tour</b> to begin your visit.</p>
+  <button id="start-tour" type="button">Start Tour</button>
+</div>
+
+<!-- ===== Top navigation ===== -->
+<header>
+  <a class="brand" href="#home">Computer<span>·</span>Exhibition</a>
+  <nav id="main-nav">
+    <a href="#home" data-target="home">Home</a>
+    <a href="#hall-1" data-target="hall-1">Early Computing</a>
+    <a href="#hall-2" data-target="hall-2">Personal Computer</a>
+    <a href="#hall-3" data-target="hall-3">Internet Era</a>
+    <a href="#hall-4" data-target="hall-4">Intelligent Computing</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ===== Home / overview ===== -->
+  <section id="home">
+    <div class="hero reveal">
+      <h2>From Vacuum Tubes to Large Language Models</h2>
+      <p>This single-page exhibition gathers twelve landmark machines, ideas, and systems that shaped modern computing. Each entry pairs its inventor, year, and historical significance with breakthroughs happening elsewhere in the same era. Browse freely, or follow the recommended route below.</p>
+      <div class="route">
+        <span>Recommended route:</span>
+        <b>Hall 1</b><span class="arrow">→</span>
+        <b>Hall 2</b><span class="arrow">→</span>
+        <b>Hall 3</b><span class="arrow">→</span>
+        <b>Hall 4</b>
+      </div>
+    </div>
+    <div class="hall-grid" id="hall-grid"><!-- filled by JS --></div>
+  </section>
+
+  <!-- ===== Halls (headings static, exhibit grid filled by JS) ===== -->
+  <section class="hall" id="hall-1"></section>
+  <section class="hall" id="hall-2"></section>
+  <section class="hall" id="hall-3"></section>
+  <section class="hall" id="hall-4"></section>
+
+  <!-- ===== Timeline ===== -->
+  <section id="timeline">
+    <h2>Timeline of Computing</h2>
+    <p class="sub">Select a node to jump to the exhibit. The active node lights up as you scroll.</p>
+    <div class="timeline" id="timeline-track"><!-- filled by JS --></div>
+  </section>
+</main>
+
+<footer>Computer Culture Exhibition · An educational single-page showcase · All descriptions written for study purposes</footer>
+
+<script>
+/* ============================================================
+   Content data: halls, exhibits, contemporary comparison
+   Each summary covers person · year · event · significance.
+   ============================================================ */
+const HALLS = [
+  {
+    id: "hall-1", index: 1, title: "Early Computing", era: "1945 – 1948",
+    description: "The postwar decades gave birth to the electronic computer itself: machines built from vacuum tubes, and the ideas that still define how memory and instructions are organized.",
+    exhibits: [
+      {
+        id: "eniac", year: 1946, name: "ENIAC",
+        people: "John Mauchly & J. Presper Eckert",
+        event: "First general-purpose electronic computer",
+        summary: "Completed in 1946 at the University of Pennsylvania, ENIAC was designed by John Mauchly and J. Presper Eckert for the U.S. Army to calculate artillery firing tables. Weighing about thirty tons and built from thousands of vacuum tubes, it performed hundreds of multiplications per second, far beyond any mechanical machine. Though programmed by rewiring panels and switches, ENIAC proved electronic circuits could carry out complex general-purpose arithmetic at high speed. Its success opened the age of electronic digital computing and established the idea of a general-purpose calculating machine.",
+        context: [
+          { domain: "Semiconductor", note: "Bell Labs teams were already researching solid-state amplifiers that would lead to the transistor in 1947." },
+          { domain: "Society", note: "Post-war reconstruction began, and commercial television broadcasting started to expand." }
+        ]
+      },
+      {
+        id: "von-neumann", year: 1945, name: "Von Neumann Architecture",
+        people: "John von Neumann",
+        event: "Stored-program architecture",
+        summary: "In 1945, mathematician John von Neumann formalized the stored-program concept in the draft report for the EDVAC computer. His architecture placed both program instructions and data in the same memory, so a machine could modify its own code instead of being rewired for each task. With a central processor, memory, input and output units, and a shared bus, this model became the blueprint for nearly every modern computer. It remains the conceptual foundation of PCs, servers, and smartphones, making it one of the most influential ideas in computing history.",
+        context: [
+          { domain: "Society", note: "World War II ended, and the United Nations was founded to coordinate international affairs." },
+          { domain: "Computing", note: "Stored-program designs were being explored in parallel on both sides of the Atlantic." }
+        ]
+      },
+      {
+        id: "manchester-baby", year: 1948, name: "Manchester Baby",
+        people: "Tom Kilburn & Frederic Williams",
+        event: "First stored-program computer",
+        summary: "Built at the University of Manchester by Tom Kilburn and Frederic Williams, the Small-Scale Experimental Machine—the Manchester Baby—ran its first program on 21 June 1948. It was the world's first computer to hold both instructions and data in a single electronic memory, using the new Williams cathode-ray tube. Though only a proof of concept, the Baby showed the stored-program approach worked in practice. Its success led directly to the Manchester Mark 1 and shaped all later general-purpose stored-program computers.",
+        context: [
+          { domain: "Semiconductor", note: "Bell Labs demonstrated the point-contact transistor publicly, launching the solid-state electronics era." },
+          { domain: "Telecom", note: "Long-distance telephone networks expanded through the post-war consumer boom." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "hall-2", index: 2, title: "Personal Computer", era: "1975 – 1984",
+    description: "The 1970s and early 1980s brought computing out of research labs and onto ordinary desks, thanks to kit machines, mass-produced home computers, and the graphical desktop.",
+    exhibits: [
+      {
+        id: "altair-8800", year: 1975, name: "Altair 8800",
+        people: "Ed Roberts / MITS",
+        event: "First hobbyist microcomputer kit",
+        summary: "Released in 1975 by MITS founder Ed Roberts, the Altair 8800 was the first commercially successful microcomputer aimed at hobbyists. Based on the Intel 8080, it arrived as a kit with no keyboard or display; owners entered programs via front-panel toggle switches and read lights. Despite its limits, the Altair built an enthusiastic home-computing community and inspired engineers across the United States. Bill Gates and Paul Allen wrote a BASIC interpreter for it, launching Microsoft and igniting the personal computer revolution of the late 1970s.",
+        context: [
+          { domain: "Software", note: "Microsoft was founded to deliver BASIC software for hobbyist machines." },
+          { domain: "Networking", note: "Early public digital networks linked academic and research centers." }
+        ]
+      },
+      {
+        id: "apple-ii", year: 1977, name: "Apple II",
+        people: "Steve Jobs & Steve Wozniak",
+        event: "Mass-produced color home computer",
+        summary: "Designed by Steve Wozniak and marketed by Steve Jobs, the Apple II appeared in 1977 as one of the first mass-produced home computers with color graphics. It shipped with a built-in BASIC interpreter, an open expansion bus, and a durable plastic case for ordinary desks. Spread through computer stores and schools, the Apple II brought computing into homes, classrooms, and small businesses. Its success proved personal computers could be a consumer product rather than an engineer's kit, laying the commercial groundwork for the desktop industry.",
+        context: [
+          { domain: "Aerospace", note: "NASA's Voyager 1 and Voyager 2 were launched to explore the outer planets." },
+          { domain: "Media", note: "Color television broadcasting became standard in many households." }
+        ]
+      },
+      {
+        id: "macintosh", year: 1984, name: "Macintosh",
+        people: "Apple / Steve Jobs",
+        event: "Graphical interface + mouse for the public",
+        summary: "Introduced by Apple in January 1984 under Steve Jobs's direction, the Macintosh popularized the graphical user interface and the mouse for a mass audience. Instead of command lines, users selected icons, folders, and windows by pointing and dragging, refining ideas from Xerox PARC. Its intuitive desktop metaphor reshaped how people learned to operate a computer and became the model for later systems, including Windows. The Mac shifted interaction toward direct visual manipulation, a choice that still defines today's laptops, tablets, and phones.",
+        context: [
+          { domain: "Media", note: "The Mac's Super Bowl advertisement marked a new era of technology branding." },
+          { domain: "Storage", note: "CD-ROM drives began to appear in high-end personal workstations." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "hall-3", index: 3, title: "Internet Era", era: "1969 – 1998",
+    description: "As networks connected computers and the Web layered a readable interface on top of them, information became shareable, linkable, and searchable on a global scale.",
+    exhibits: [
+      {
+        id: "arpanet", year: 1969, name: "ARPANET",
+        people: "U.S. Department of Defense / ARPA",
+        event: "First packet-switched computer network",
+        summary: "ARPANET was launched in 1969 by the U.S. Department of Defense's ARPA to link research computers across distant universities. The first network connected four nodes—UCLA, Stanford Research Institute, UC Santa Barbara, and the University of Utah—using packet-switching methods from researchers such as Paul Baran and Donald Davies. Its first host-to-host message carried only two words before crashing, yet the idea held: data could travel in routed packets across a resilient shared network. ARPANET is the direct ancestor of the modern Internet.",
+        context: [
+          { domain: "Aerospace", note: "Apollo 11 landed the first humans on the Moon." },
+          { domain: "Software", note: "Bell Labs created the Unix operating system for multi-computer research work." }
+        ]
+      },
+      {
+        id: "www", year: 1989, name: "World Wide Web",
+        people: "Tim Berners-Lee",
+        event: "HTML, HTTP and the linked Web",
+        summary: "In 1989, British engineer Tim Berners-Lee proposed the World Wide Web at CERN as a way to share documents over the existing Internet. He invented HTML for marking pages, HTTP for transferring them, and URLs to identify resources, then linked documents through clickable hypertext. The Web was not the network itself; it was a navigable system layered on top that made online information accessible to ordinary people. Released freely to the world, it enabled browsers, search engines, and the modern web of commerce, media, and knowledge.",
+        context: [
+          { domain: "Society", note: "The Berlin Wall fell, accelerating a new era of global connection." },
+          { domain: "Networking", note: "TCP/IP protocols became the standard foundation for interconnected networks." }
+        ]
+      },
+      {
+        id: "google", year: 1998, name: "Google Search",
+        people: "Larry Page & Sergey Brin",
+        event: "Link-ranked web search",
+        summary: "Founded in 1998 by Stanford students Larry Page and Sergey Brin, Google Search reorganized the growing web by ranking pages through the links between them. Their PageRank algorithm treated incoming links as votes of relevance, ordering results by perceived authority rather than keyword matching. As web pages exploded in the late 1990s, this turned a chaotic document collection into a practical searchable index. Google became the gateway to online information and shaped how people discover, cite, and trust content across the Internet.",
+        context: [
+          { domain: "Aerospace", note: "Assembly of the International Space Station began in orbit." },
+          { domain: "Communications", note: "Broadband and home Internet access started replacing dial-up in many regions." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "hall-4", index: 4, title: "Intelligent Computing", era: "2016 – 2022",
+    description: "The recent wave of intelligent computing turned machines into learners: systems that master strategy, understand language, and converse with people in everyday terms.",
+    exhibits: [
+      {
+        id: "alphago", year: 2016, name: "AlphaGo",
+        people: "DeepMind",
+        event: "Deep learning beats a Go champion",
+        summary: "Developed by DeepMind, AlphaGo defeated Lee Sedol, a top professional Go player, in a five-game match in 2016. The system combined deep neural networks with reinforcement learning, learning patterns from human games and improving through self-play. Go, with its vast branching possibilities, had long seemed too subtle for computers to master at champion level. AlphaGo showed deep learning could handle complex strategic reasoning, not just pattern recognition. The match electrified public interest in AI and helped launch the global AI boom of the late 2010s.",
+        context: [
+          { domain: "Transportation", note: "Self-driving car prototypes were tested on public roads in increasing numbers." },
+          { domain: "AI Research", note: "Neural image recognition reached or exceeded human accuracy on standard benchmarks." }
+        ]
+      },
+      {
+        id: "transformer", year: 2017, name: "Transformer",
+        people: "Google Brain / Vaswani et al.",
+        event: "Self-attention architecture",
+        summary: "In 2017, a Google Brain team led by Ashish Vaswani published Attention Is All You Need, introducing the Transformer architecture. Its self-attention mechanism weighs the relationships between every word in a sequence at once, capturing long-range context better than earlier recurrence models. The design became the foundation for today's large language models, enabling strong text understanding, translation, and generation at scale. Without the Transformer, modern chatbots, writing assistants, and code tools would not exist in their current form.",
+        context: [
+          { domain: "Mobile", note: "Flagship smartphones introduced on-device AI processing for images and voice." },
+          { domain: "Cloud", note: "Large-scale GPU clusters became standard for training deep-learning models." }
+        ]
+      },
+      {
+        id: "chatgpt", year: 2022, name: "ChatGPT",
+        people: "OpenAI",
+        event: "Conversational AI for the public",
+        summary: "Launched by OpenAI in November 2022, ChatGPT brought a large language model into everyday use through a conversational interface. Users could ask questions, draft documents, write code, and refine answers in plain dialogue, without specialized command prompts. Built on Transformer models aligned for helpful, safe responses, it showed AI could assist ordinary people across work and study. ChatGPT rapidly reached hundreds of millions of users and accelerated generative AI investment worldwide, lowering the practical barrier to artificial intelligence.",
+        context: [
+          { domain: "Space", note: "The James Webb Space Telescope returned its first deep-field images of the early universe." },
+          { domain: "Generative AI", note: "Image and audio generation tools moved into mainstream consumer software." }
+        ]
+      }
+    ]
+  }
+];
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+/* Home hall cards */
+const hallGrid = $("#hall-grid");
+hallGrid.innerHTML = HALLS.map(h => `
+  <a class="hall-card reveal" href="#${h.id}">
+    <div class="num">Hall ${h.index} · ${h.era}</div>
+    <h3>${h.title}</h3>
+    <p>${h.description}</p>
+  </a>`).join("");
+
+/* Hall sections */
+function exhibitCard(hall, ex) {
+  return `
+  <article class="exhibit reveal" id="ex-${ex.id}" data-hall="${hall.id}" data-year="${ex.year}">
+    <div class="exhibit__top">
+      <span class="exhibit__year">${ex.year}</span>
+      <span class="exhibit__event">${ex.event}</span>
+    </div>
+    <h3 class="exhibit__name">${ex.name}</h3>
+    <div class="exhibit__people">${ex.people}</div>
+    <button class="exhibit__toggle" type="button" aria-expanded="false">
+      <span class="label">Read more</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="exhibit__detail">
+      <p class="exhibit__summary">${ex.summary}</p>
+      <aside class="context">
+        <div class="context__year">${ex.year}</div>
+        <h4>Elsewhere in ${ex.year}</h4>
+        <ul>
+          ${ex.context.map(c => `<li><div class="domain">${c.domain}</div><div class="note">${c.note}</div></li>`).join("")}
+        </ul>
+      </aside>
+    </div>
+  </article>`;
+}
+
+HALLS.forEach(hall => {
+  const sec = document.getElementById(hall.id);
+  sec.innerHTML = `
+    <div class="hall__head reveal">
+      <div class="era">Hall ${hall.index} · ${hall.era}</div>
+      <h2>${hall.title}</h2>
+      <p>${hall.description}</p>
+    </div>
+    <div class="exhibit-grid">
+      ${hall.exhibits.map(ex => exhibitCard(hall, ex)).join("")}
+    </div>`;
+});
+
+/* Timeline nodes, sorted by real year */
+const ALL_EXHIBITS = HALLS.flatMap(h =>
+  h.exhibits.map(ex => ({ ...ex, hallId: h.id, hallTitle: h.title }))
+).sort((a, b) => a.year - b.year);
+
+const timelineTrack = $("#timeline-track");
+timelineTrack.innerHTML = ALL_EXHIBITS.map(ex => `
+  <button class="tl-node" type="button" data-target="ex-${ex.id}" data-hall="${ex.hallId}">
+    <div class="tl-year">${ex.year}</div>
+    <div class="tl-name">${ex.name}</div>
+    <div class="tl-hall">${ex.hallTitle}</div>
+  </button>`).join("");
+
+/* ============================================================
+   Interactions & motion
+   ============================================================ */
+const splash = $("#splash");
+const startBtn = $("#start-tour");
+
+/* 1. Intro splash: manual entry only */
+startBtn.addEventListener("click", () => {
+  splash.classList.add("hidden");
+  document.body.classList.remove("locked");
+});
+
+/* 2. Smooth scroll helper */
+function scrollToId(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$$("nav a").forEach(a => {
+  a.addEventListener("click", e => {
+    e.preventDefault();
+    scrollToId(a.dataset.target);
+  });
+});
+
+/* 3. Active nav + active hall via scroll spy */
+const navLinks = $$("nav a");
+function setActiveNav(id) {
+  navLinks.forEach(a => a.classList.toggle("active", a.dataset.target === id));
+}
+const sectionObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) setActiveNav(e.target.id);
+  });
+}, { rootMargin: "-35% 0px -55% 0px" });
+["home", "hall-1", "hall-2", "hall-3", "hall-4"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) sectionObserver.observe(el);
+});
+
+/* 4. Exhibit inline expand (no modal); close others at the same time */
+function setExpanded(card, open) {
+  const btn = card.querySelector(".exhibit__toggle");
+  card.classList.toggle("open", open);
+  btn.setAttribute("aria-expanded", String(open));
+  btn.querySelector(".label").textContent = open ? "Close" : "Read more";
+}
+$$(".exhibit__toggle").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const card = btn.closest(".exhibit");
+    const willOpen = !card.classList.contains("open");
+    $$(".exhibit.open").forEach(o => { if (o !== card) setExpanded(o, false); });
+    setExpanded(card, willOpen);
+    if (willOpen) activateExhibit(card);
+  });
+});
+
+/* 5. Timeline <-> exhibit <-> hall linkage */
+const tlNodes = $$(".tl-node");
+function activateExhibit(card) {
+  const id = card.id;
+  tlNodes.forEach(n => n.classList.toggle("active", n.dataset.target === id));
+  const node = tlNodes.find(n => n.dataset.target === id);
+  if (node) node.scrollIntoView({ inline: "nearest", block: "nearest" });
+}
+function flashHall(hallId) {
+  const head = document.querySelector(`#${hallId} .hall__head`);
+  if (!head) return;
+  head.classList.add("flash");
+  setTimeout(() => head.classList.remove("flash"), 1600);
+}
+tlNodes.forEach(node => {
+  node.addEventListener("click", () => {
+    const card = document.getElementById(node.dataset.target);
+    if (!card) return;
+    $$(".exhibit.open").forEach(o => setExpanded(o, false));
+    setExpanded(card, true);
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    flashHall(node.dataset.hall);
+    activateExhibit(card);
+  });
+});
+
+/* Exhibit scroll spy: light up the matching timeline node */
+const exhibitObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) activateExhibit(e.target);
+  });
+}, { threshold: 0.35 });
+$$(".exhibit").forEach(card => exhibitObserver.observe(card));
+
+/* 6. Scroll reveal; pause pending animations during fast scrolling */
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add("visible");
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+$$(".reveal").forEach(el => revealObserver.observe(el));
+
+/* Fallback: reveal in-view elements right away; never leave content hidden
+   if the IntersectionObserver callback is delayed or blocked. */
+function revealInView() {
+  $$(".reveal:not(.visible)").forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("visible");
+  });
+}
+window.addEventListener("load", revealInView);
+setTimeout(revealInView, 300);
+setTimeout(() => $$(".reveal:not(.visible)").forEach(el => el.classList.add("visible")), 1800);
+
+let lastScrollY = window.scrollY;
+let lastScrollT = performance.now();
+let fastTimer = null;
+window.addEventListener("scroll", () => {
+  const now = performance.now();
+  const dy = Math.abs(window.scrollY - lastScrollY);
+  const dt = now - lastScrollT;
+  if (dt > 0 && dy / dt > 1.2) {
+    document.body.classList.add("scrolling-fast");
+    clearTimeout(fastTimer);
+    fastTimer = setTimeout(() => document.body.classList.remove("scrolling-fast"), 160);
+  }
+  lastScrollY = window.scrollY;
+  lastScrollT = now;
+}, { passive: true });
+
+/* 7. Binary 0/1 follower — inside halls only, disabled on touch / reduced motion */
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const noHover = window.matchMedia("(hover: none)").matches;
+if (!reduceMotion && !noHover && window.innerWidth >= 768) {
+  let lastSpawn = 0;
+  $$(".hall").forEach(section => {
+    section.addEventListener("mousemove", e => {
+      const now = performance.now();
+      if (now - lastSpawn < 130) return;
+      lastSpawn = now;
+      const ch = document.createElement("span");
+      ch.className = "binary-follow";
+      ch.textContent = Math.random() < 0.5 ? "0" : "1";
+      const rect = section.getBoundingClientRect();
+      ch.style.left = (e.clientX - rect.left) + "px";
+      ch.style.top = (e.clientY - rect.top) + "px";
+      section.appendChild(ch);
+      setTimeout(() => ch.remove(), 1000);
+    });
+  });
+}
+</script>
+</body>
+</html>
