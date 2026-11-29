@@ -508,7 +508,15 @@ function activateExhibit(card) {
   const id = card.id;
   tlNodes.forEach(n => n.classList.toggle("active", n.dataset.target === id));
   const node = tlNodes.find(n => n.dataset.target === id);
-  if (node) node.scrollIntoView({ inline: "nearest", block: "nearest" });
+  /* Only scroll the timeline track horizontally; do NOT call scrollIntoView
+     here, or it would pull the whole document down to the timeline at the
+     bottom of the page and fight the user's vertical scrolling. */
+  if (node && timelineTrack) {
+    const trackRect = timelineTrack.getBoundingClientRect();
+    const nodeRect = node.getBoundingClientRect();
+    timelineTrack.scrollLeft += nodeRect.left - trackRect.left
+      - timelineTrack.clientWidth / 2 + node.clientWidth / 2;
+  }
 }
 function flashHall(hallId) {
   const head = document.querySelector(`#${hallId} .hall__head`);
