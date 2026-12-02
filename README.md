@@ -6,7 +6,7 @@ https://yun-yun-zhong.github.io/computer-culture-exhibition/
 ### Project Introduction
 This is a practical assignment for the Software Engineering course .It aims to learn Git version control and build project repository.
 
-### Directory Descripton
+### Directory Description
 -'src':Sourse code files
 -'docs':project documents and reports
 -'assets':Pictures and others resource files
